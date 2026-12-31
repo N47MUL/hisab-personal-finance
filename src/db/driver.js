@@ -132,7 +132,7 @@ export class SqlJsDriver {
 
     const SQL = await initSqlJs(
       isBrowser
-        ? { locateFile: (file) => `./${file}` }
+        ? { locateFile: () => './sql-wasm.wasm' }
         : undefined
     );
 
