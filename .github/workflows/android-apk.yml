@@ -81,10 +81,21 @@ jobs:
       - name: Prepare APK artifacts
         run: |
           mkdir -p release-apks
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-apks/HISAB-debug.apk
-          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk release-apks/HISAB-release.apk
-          fi
+          for apk in android/app/build/outputs/apk/debug/*.apk; do
+            [ -f "$apk" ] || continue
+            base=$(basename "$apk" .apk)
+            abi=${base#app-}
+            abi=${abi%-debug}
+            cp "$apk" "release-apks/HISAB-${abi}-debug.apk"
+          done
+          for apk in android/app/build/outputs/apk/release/*.apk; do
+            [ -f "$apk" ] || continue
+            base=$(basename "$apk" .apk)
+            abi=${base#app-}
+            abi=${abi%-release}
+            cp "$apk" "release-apks/HISAB-${abi}-release.apk"
+          done
+          ls -lh release-apks/
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4

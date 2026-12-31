@@ -294,8 +294,8 @@ async function bootstrap() {
     console.error('Bootstrap failed:', err);
     document.getElementById('app-main').innerHTML = `
       <div class="card empty-state">
-        <strong>Failed to initialize local database</strong>
-        <p>${escHtml(err.message)}</p>
+        <strong>Failed to start HISAB</strong>
+        <p>${escHtml(err?.message || String(err))}</p>
       </div>
     `;
   }

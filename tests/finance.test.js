@@ -1,6 +1,19 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { HisabDatabase } from '../src/db/database.js';
 import { toPoisha, formatBDT, poishaToInputString } from '../src/utils/money.js';
+import { iconSvg } from '../src/ui/icons.js';
+
+describe('UI Icon renderer (Lucide)', () => {
+  it('renders valid inline SVG strings for all registered icons without throwing', () => {
+    const names = ['home', 'transactions', 'plus', 'reports', 'more', 'wallet', 'banknote', 'hand-coins', 'calendar', 'tag', 'sun', 'moon', 'unknown-fallback'];
+    for (const name of names) {
+      const svg = iconSvg(name, 20);
+      expect(svg).toContain('<svg ');
+      expect(svg).toContain('</svg>');
+      expect(svg.length).toBeGreaterThan(80);
+    }
+  });
+});
 
 describe('Monetary utilities (integer poisha)', () => {
   it('converts Taka strings to integer poisha without floating-point errors', () => {

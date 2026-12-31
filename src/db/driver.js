@@ -89,15 +89,15 @@ class CapacitorSqliteDriver {
       return await fn();
     }
     this.inTx = true;
-    await this.db.execute('BEGIN TRANSACTION;', false);
+    await this.db.beginTransaction();
     try {
       const result = await fn();
-      await this.db.execute('COMMIT;', false);
+      await this.db.commitTransaction();
       this.inTx = false;
       return result;
     } catch (err) {
       try {
-        await this.db.execute('ROLLBACK;', false);
+        await this.db.rollbackTransaction();
       } catch (_) {
         // ignore rollback error
       }

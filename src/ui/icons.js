@@ -110,12 +110,17 @@ const ICONS = {
 
 /**
  * Convert a Lucide icon definition into an inline SVG HTML string.
- * Lucide v0.469 exports icon nodes as arrays of [tag, attrs] tuples.
+ * Lucide v0.469 exports icon nodes as ["svg", rootAttrs, [[tag, attrs], ...]].
  */
 export function iconSvg(name, size = 20, extraClass = '') {
-  const nodes = ICONS[name] || Tag;
-  const children = nodes
-    .map(([tag, attrs]) => {
+  const iconDef = ICONS[name] || Tag;
+  const childNodes = Array.isArray(iconDef) && iconDef[0] === 'svg' && Array.isArray(iconDef[2])
+    ? iconDef[2]
+    : (Array.isArray(iconDef) ? iconDef : []);
+
+  const children = childNodes
+    .filter((entry) => Array.isArray(entry) && typeof entry[0] === 'string')
+    .map(([tag, attrs = {}]) => {
       const attrStr = Object.entries(attrs)
         .map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`)
         .join(' ');
