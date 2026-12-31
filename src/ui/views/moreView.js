@@ -5,6 +5,7 @@
 import { iconSvg } from '../icons.js';
 import { escHtml, confirmDialog, showToast } from '../components.js';
 import { exportAndShareFile, saveSafetyBackup, loadSafetyBackup } from '../../services/fileService.js';
+import { checkForAppUpdate, showUpdatePromptModal } from '../../services/updateService.js';
 import { todayISO } from '../../utils/date.js';
 
 export async function renderMoreView(container, ctx) {
@@ -315,11 +316,32 @@ async function renderSettingsView(container, ctx) {
       </div>
       <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
         <div><strong>HISAB (হিসাব)</strong> — ${escHtml(t('tagline'))}</div>
-        <div>${escHtml(t('version'))}: <strong>${escHtml(s.app_version || '1.0.0')}</strong></div>
+        <div>${escHtml(t('version'))}: <strong>v${escHtml(s.app_version || '1.0.2')}</strong></div>
         <div style="margin-top:8px;">${escHtml(t('privacyDesc'))}</div>
       </div>
+      <button type="button" class="btn btn-secondary btn-block" id="btn-check-updates">
+        ${iconSvg('download', 17)} ${escHtml(t('checkForUpdates'))}
+      </button>
     </section>
   `;
+
+  container.querySelector('#btn-check-updates').onclick = async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    showToast(t('checkingUpdates'));
+    try {
+      const info = await checkForAppUpdate({ throwOnError: true });
+      if (info.available) {
+        showUpdatePromptModal(info, t);
+      } else {
+        showToast(t('upToDate'), 'success');
+      }
+    } catch (_) {
+      showToast(t('updateFailed'), 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  };
 
   container.querySelector('#set-lang').onchange = async (e) => {
     await db.setSetting('language', e.target.value);

@@ -205,6 +205,19 @@ export const TRANSLATIONS = {
     daySun: 'Sunday',
     dayMon: 'Monday',
 
+    // App Updates
+    checkForUpdates: 'Check for Updates',
+    checkingUpdates: 'Checking for updates...',
+    upToDate: 'You are on the latest version.',
+    updateAvailableTitle: 'Update Available',
+    notNow: 'Not Now',
+    updateNow: 'Update Now',
+    downloadingUpdate: 'Downloading latest APK...',
+    downloadComplete: 'Download complete',
+    installUpdate: 'Install Update',
+    allowUnknownAppsHint: 'Please allow "Install unknown apps" for HISAB in Android Settings, then tap Install Update below.',
+    updateFailed: 'Update check or download failed. Check your internet connection.',
+
     // Errors / Validation
     errRequired: 'Please fill in all required fields.',
     errSameAccount: 'Source and destination accounts must be different.',
@@ -412,6 +425,19 @@ export const TRANSLATIONS = {
     daySat: 'শনিবার',
     daySun: 'রবিবার',
     dayMon: 'সোমবার',
+
+    // App Updates
+    checkForUpdates: 'আপডেট পরীক্ষা করুন',
+    checkingUpdates: 'আপডেট খোঁজা হচ্ছে...',
+    upToDate: 'আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।',
+    updateAvailableTitle: 'নতুন আপডেট পাওয়া গেছে',
+    notNow: 'এখন না',
+    updateNow: 'এখনই আপডেট করুন',
+    downloadingUpdate: 'সর্বশেষ APK ডাউনলোড হচ্ছে...',
+    downloadComplete: 'ডাউনলোড সম্পন্ন হয়েছে',
+    installUpdate: 'আপডেট ইনস্টল করুন',
+    allowUnknownAppsHint: 'অ্যান্ড্রয়েড সেটিংস থেকে HISAB-এর জন্য "Install unknown apps" অনুমতি দিন, তারপর নিচে আপডেট ইনস্টল করুন ট্যাপ করুন।',
+    updateFailed: 'আপডেট পরীক্ষা বা ডাউনলোড ব্যর্থ হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করুন।',
 
     // Errors / Validation
     errRequired: 'অনুগ্রহ করে সকল আবশ্যক ঘর পূরণ করুন।',

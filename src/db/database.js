@@ -48,6 +48,11 @@ function csvEscape(val) {
 export class HisabDatabase {
   constructor(driver) {
     this.driver = driver;
+    this._cache = new Map();
+  }
+
+  _invalidateCache() {
+    this._cache.clear();
   }
 
   static async open(options = {}) {
@@ -136,12 +141,14 @@ export class HisabDatabase {
   // ==================== SETTINGS ====================
 
   async getSettings() {
+    if (this._cache.has('settings')) return { ...this._cache.get('settings') };
     const rows = await this.driver.query('SELECT key, value FROM settings;');
     const result = { ...DEFAULT_SETTINGS };
     for (const r of rows) {
       result[r.key] = r.value;
     }
-    return result;
+    this._cache.set('settings', result);
+    return { ...result };
   }
 
   async setSetting(key, value) {
@@ -149,11 +156,14 @@ export class HisabDatabase {
       'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value;',
       [key, String(value)]
     );
+    this._invalidateCache();
   }
 
   // ==================== ACCOUNTS ====================
 
   async getAccounts({ includeArchived = false } = {}) {
+    const cacheKey = includeArchived ? 'accounts:all' : 'accounts:active';
+    if (this._cache.has(cacheKey)) return this._cache.get(cacheKey);
     const whereClause = includeArchived ? '' : 'WHERE a.is_archived = 0';
     const rows = await this.driver.query(
       `SELECT
@@ -171,13 +181,15 @@ export class HisabDatabase {
        ${whereClause}
        ORDER BY a.is_archived ASC, a.created_at ASC;`
     );
-    return rows.map((r) => ({
+    const mapped = rows.map((r) => ({
       ...r,
       opening_balance: Number(r.opening_balance),
       current_balance: Number(r.current_balance),
       is_archived: Number(r.is_archived),
       tx_count: Number(r.tx_count)
     }));
+    this._cache.set(cacheKey, mapped);
+    return mapped;
   }
 
   async getAccountById(id) {
@@ -198,6 +210,7 @@ export class HisabDatabase {
        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?);`,
       [id, cleanName, type, icon, color, opening_balance, now, now]
     );
+    this._invalidateCache();
     return this.getAccountById(id);
   }
 
@@ -225,6 +238,7 @@ export class HisabDatabase {
         id
       ]
     );
+    this._invalidateCache();
     return this.getAccountById(id);
   }
 
@@ -234,6 +248,7 @@ export class HisabDatabase {
       'UPDATE accounts SET is_archived = ?, updated_at = ? WHERE id = ?;',
       [archived ? 1 : 0, now, id]
     );
+    this._invalidateCache();
     return this.getAccountById(id);
   }
 
@@ -258,20 +273,24 @@ export class HisabDatabase {
       throw new Error('ACCOUNT_HAS_HISTORY');
     }
     await this.driver.run('DELETE FROM accounts WHERE id = ?;', [id]);
+    this._invalidateCache();
   }
 
   // ==================== CATEGORIES ====================
 
   async getCategories(type = null) {
-    if (type) {
-      return this.driver.query(
-        'SELECT * FROM categories WHERE type = ? ORDER BY is_default DESC, name ASC;',
-        [type]
-      );
-    }
-    return this.driver.query(
-      'SELECT * FROM categories ORDER BY type ASC, is_default DESC, name ASC;'
-    );
+    const cacheKey = `categories:${type || 'all'}`;
+    if (this._cache.has(cacheKey)) return this._cache.get(cacheKey);
+    const rows = type
+      ? await this.driver.query(
+          'SELECT * FROM categories WHERE type = ? ORDER BY is_default DESC, name ASC;',
+          [type]
+        )
+      : await this.driver.query(
+          'SELECT * FROM categories ORDER BY type ASC, is_default DESC, name ASC;'
+        );
+    this._cache.set(cacheKey, rows);
+    return rows;
   }
 
   async createCategory({ name, name_bn = '', type, icon = 'tag', color = '#64748B' }) {
@@ -287,6 +306,7 @@ export class HisabDatabase {
        VALUES (?, ?, ?, ?, ?, ?, 0, ?);`,
       [id, cleanName, String(name_bn || '').trim(), type, icon, color, now]
     );
+    this._invalidateCache();
     const rows = await this.driver.query('SELECT * FROM categories WHERE id = ?;', [id]);
     return rows[0];
   }
@@ -301,12 +321,14 @@ export class HisabDatabase {
       'UPDATE categories SET name = ?, name_bn = ?, icon = ?, color = ? WHERE id = ?;',
       [cleanName, name_bn !== undefined ? String(name_bn).trim() : c.name_bn, icon ?? c.icon, color ?? c.color, id]
     );
+    this._invalidateCache();
     const updated = await this.driver.query('SELECT * FROM categories WHERE id = ?;', [id]);
     return updated[0];
   }
 
   async deleteCategory(id) {
     await this.driver.run('DELETE FROM categories WHERE id = ?;', [id]);
+    this._invalidateCache();
   }
 
   // ==================== TRANSACTIONS ====================
@@ -360,6 +382,7 @@ export class HisabDatabase {
         now
       ]
     );
+    this._invalidateCache();
     return this.getTransactionById(id);
   }
 
@@ -416,6 +439,7 @@ export class HisabDatabase {
         id
       ]
     );
+    this._invalidateCache();
     return this.getTransactionById(id);
   }
 
@@ -426,6 +450,7 @@ export class HisabDatabase {
       throw new Error('LOAN_MANAGED_TX');
     }
     await this.driver.run('DELETE FROM transactions WHERE id = ?;', [id]);
+    this._invalidateCache();
   }
 
   async getTransactionById(id) {
@@ -588,6 +613,7 @@ export class HisabDatabase {
       );
     });
 
+    this._invalidateCache();
     return this.getLoanById(loanId);
   }
 
@@ -695,6 +721,7 @@ export class HisabDatabase {
       );
     });
 
+    this._invalidateCache();
     return this.getLoanById(loan.id);
   }
 
@@ -723,6 +750,7 @@ export class HisabDatabase {
         [newRepaid, newStatus, new Date().toISOString(), loan.id]
       );
     });
+    this._invalidateCache();
   }
 
   async deleteLoan(loanId) {
@@ -737,6 +765,7 @@ export class HisabDatabase {
       // CASCADE deletes loan_repayments and principal transactions with loan_id = loanId
       await this.driver.run('DELETE FROM loans WHERE id = ?;', [loanId]);
     });
+    this._invalidateCache();
   }
 
   async getLoans({ type = 'all', status = 'all' } = {}) {
@@ -1171,6 +1200,7 @@ export class HisabDatabase {
         );
       }
     });
+    this._invalidateCache();
 
     return { safetyBackup };
   }

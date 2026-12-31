@@ -7,6 +7,17 @@
   <meta name="description" content="HISAB (হিসাব) - Your Money, Your Control. Offline-first Personal Finance Tracker." />
   <title>HISAB (হিসাব)</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('hisab_theme_cache') || 'system';
+        if (t === 'system') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./styles/main.css" />
 </head>
 <body>

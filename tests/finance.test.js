@@ -2,6 +2,26 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { HisabDatabase } from '../src/db/database.js';
 import { toPoisha, formatBDT, poishaToInputString } from '../src/utils/money.js';
 import { iconSvg } from '../src/ui/icons.js';
+import { compareVersions, pickApkAsset } from '../src/services/updateService.js';
+
+describe('App Update version & APK selector', () => {
+  it('compares semantic versions accurately', () => {
+    expect(compareVersions('v1.0.2', '1.0.1')).toBe(1);
+    expect(compareVersions('1.1.0', '1.0.9')).toBe(1);
+    expect(compareVersions('1.0.2', 'v1.0.2')).toBe(0);
+    expect(compareVersions('1.0.1', '1.0.2')).toBe(-1);
+  });
+
+  it('selects ABI-matched APK and prefers release over debug', () => {
+    const assets = [
+      { name: 'HISAB-arm64-v8a-debug.apk', browser_download_url: 'https://example/arm64-dbg.apk' },
+      { name: 'HISAB-armeabi-v7a-debug.apk', browser_download_url: 'https://example/v7a-dbg.apk' },
+      { name: 'HISAB-arm64-v8a-release.apk', browser_download_url: 'https://example/arm64-rel.apk' }
+    ];
+    expect(pickApkAsset(assets, 'arm64-v8a').name).toBe('HISAB-arm64-v8a-release.apk');
+    expect(pickApkAsset(assets, 'armeabi-v7a').name).toBe('HISAB-armeabi-v7a-debug.apk');
+  });
+});
 
 describe('UI Icon renderer (Lucide)', () => {
   it('renders valid inline SVG strings for all registered icons without throwing', () => {

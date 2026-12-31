@@ -1,6 +1,6 @@
 {
   "name": "hisab-personal-finance",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "HISAB (হিসাব) - Offline-first personal finance tracker Android app",
   "private": false,
   "type": "module",

@@ -148,5 +148,5 @@ export const DEFAULT_SETTINGS = {
   currency: 'BDT',
   first_day_of_week: '6', // Saturday
   date_format: 'DD MMM YYYY',
-  app_version: '1.0.1'
+  app_version: '1.0.2'
 };

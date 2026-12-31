@@ -18,6 +18,11 @@ import { renderLoansView } from './ui/views/loansView.js';
 import { renderCategoriesView } from './ui/views/categoriesView.js';
 import { openAddEntryModal } from './ui/views/formsModal.js';
 import { todayISO, monthRange, pad2 } from './utils/date.js';
+import { APP_VERSION, checkForAppUpdate, showUpdatePromptModal } from './services/updateService.js';
+
+const THEME_CACHE_KEY = 'hisab_theme_cache';
+const LANG_CACHE_KEY = 'hisab_lang_cache';
+const DASH_HTML_CACHE_KEY = 'hisab_dash_html_cache';
 
 const today = todayISO();
 const [initYear, initMonth] = today.split('-').map(Number);
@@ -27,12 +32,12 @@ const state = {
   route: 'home', // 'home' | 'transactions' | 'reports' | 'more' | 'accounts' | 'loans' | 'categories'
   moreSubView: 'menu', // 'menu' | 'backup' | 'settings'
   settings: {
-    language: 'en',
-    theme: 'system',
+    language: (() => { try { return localStorage.getItem(LANG_CACHE_KEY) || 'en'; } catch (_) { return 'en'; } })(),
+    theme: (() => { try { return localStorage.getItem(THEME_CACHE_KEY) || 'system'; } catch (_) { return 'system'; } })(),
     currency: 'BDT',
     first_day_of_week: '6',
     date_format: 'DD MMM YYYY',
-    app_version: '1.0.0'
+    app_version: APP_VERSION
   },
   dashboardDate: today,
   txFilters: {
@@ -59,6 +64,7 @@ const state = {
 let db = null;
 
 function applyTheme(themePref) {
+  try { localStorage.setItem(THEME_CACHE_KEY, themePref); } catch (_) {}
   let effective = themePref;
   if (themePref === 'system') {
     effective = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -225,6 +231,7 @@ async function render() {
   try {
     if (state.route === 'home') {
       await renderDashboardView(main, ctx);
+      try { localStorage.setItem(DASH_HTML_CACHE_KEY, main.innerHTML); } catch (_) {}
     } else if (state.route === 'transactions') {
       await renderTransactionsView(main, ctx);
     } else if (state.route === 'reports') {
@@ -246,14 +253,55 @@ async function render() {
 
 async function reloadSettingsAndRender() {
   state.settings = await db.getSettings();
+  state.settings.app_version = APP_VERSION;
+  try { localStorage.setItem(LANG_CACHE_KEY, state.settings.language); } catch (_) {}
   applyTheme(state.settings.theme);
   await render();
 }
 
-async function bootstrap() {
+function paintCachedShellImmediately() {
   try {
+    const t = createTranslator(state.settings.language);
+    renderHeader(t);
+    renderBottomNav(t);
+    const cachedHtml = localStorage.getItem(DASH_HTML_CACHE_KEY);
+    if (cachedHtml) {
+      const main = document.getElementById('app-main');
+      if (main) main.innerHTML = cachedHtml;
+    }
+  } catch (_) {
+    // Ignore cache read issues
+  }
+}
+
+async function runBackgroundUpdateCheck() {
+  try {
+    const info = await checkForAppUpdate();
+    if (info.available) {
+      const t = createTranslator(state.settings.language);
+      showUpdatePromptModal(info, t);
+    }
+  } catch (_) {
+    // Silent when offline
+  }
+}
+
+async function bootstrap() {
+  // 1. Paint cached UI immediately so app opens instantaneously
+  paintCachedShellImmediately();
+
+  if (Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
+    import('@capacitor/splash-screen').then(({ SplashScreen }) => {
+      SplashScreen.hide().catch(() => {});
+    }).catch(() => {});
+  }
+
+  try {
+    // 2. Open SQLite database & hydrate live data
     db = await HisabDatabase.open();
     state.settings = await db.getSettings();
+    state.settings.app_version = APP_VERSION;
+    try { localStorage.setItem(LANG_CACHE_KEY, state.settings.language); } catch (_) {}
     applyTheme(state.settings.theme);
 
     // Watch OS theme changes when set to 'system'
@@ -283,13 +331,12 @@ async function bootstrap() {
           App.exitApp();
         });
       }).catch(() => {});
-
-      import('@capacitor/splash-screen').then(({ SplashScreen }) => {
-        SplashScreen.hide().catch(() => {});
-      }).catch(() => {});
     }
 
     await render();
+
+    // 3. Silently check GitHub for APK updates without blocking UI
+    setTimeout(() => runBackgroundUpdateCheck(), 1200);
   } catch (err) {
     console.error('Bootstrap failed:', err);
     document.getElementById('app-main').innerHTML = `
