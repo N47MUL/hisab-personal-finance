@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="388" cy="128" r="46" fill="url(#accent)" opacity="0.22"/>
+  <circle cx="388" cy="128" r="22" fill="url(#accent)"/>
+  <text x="256" y="316" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Roboto, Noto Sans Bengali, sans-serif" font-size="248" font-weight="800">৳</text>
+  <text x="256" y="426" text-anchor="middle" fill="#93C5FD" font-family="Segoe UI, Roboto, sans-serif" font-size="60" font-weight="700" letter-spacing="10">HISAB</text>
+</svg>

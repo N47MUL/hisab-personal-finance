@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="HISAB (হিসাব) - Your Money, Your Control. Offline-first Personal Finance Tracker." />
+  <title>HISAB (হিসাব)</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header id="app-header" class="app-header"></header>
+    <main id="app-main" class="app-main" role="main"></main>
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation"></nav>
+  </div>
+
+  <!-- Modal / Bottom Sheet Host -->
+  <div id="modal-root" class="modal-root" aria-hidden="true"></div>
+
+  <!-- Toast Host -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
