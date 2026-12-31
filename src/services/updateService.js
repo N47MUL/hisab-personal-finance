@@ -10,7 +10,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { escHtml, openModal, closeModal, showToast } from '../ui/components.js';
 
-export const APP_VERSION = '1.0.2';
+export const APP_VERSION = '1.0.3';
 const GITHUB_OWNER = 'N47MUL';
 const GITHUB_REPO = 'hisab-personal-finance';
 const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;

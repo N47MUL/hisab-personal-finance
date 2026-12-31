@@ -112,7 +112,7 @@ function renderHeader(t) {
     <div class="header-brand">
       ${showBack
         ? `<button type="button" class="icon-btn" id="hdr-back" aria-label="Back">${iconSvg('chevron-left', 20)}</button>`
-        : `<div class="brand-mark">৳</div>`
+        : `<img src="./icon.png" alt="HISAB" class="brand-mark-img" />`
       }
       <div>
         <h1 class="header-title">${escHtml(getHeaderTitle(t))}</h1>

@@ -1,7 +1,7 @@
 {
   "app": "HISAB",
-  "version": "1.0.2",
-  "versionCode": 3,
-  "releaseUrl": "https://github.com/N47MUL/hisab-personal-finance/releases/tag/v1.0.2",
-  "notes": "In-app auto-updater with native Android APK installer and instant startup caching."
+  "version": "1.0.3",
+  "versionCode": 4,
+  "releaseUrl": "https://github.com/N47MUL/hisab-personal-finance/releases/tag/v1.0.3",
+  "notes": "Updated official HISAB app icon and splash screen."
 }
